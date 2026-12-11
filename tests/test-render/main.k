@@ -35,7 +35,7 @@ _items = [
                             name = "base"
                             repository = "https://blob.istio.io/istio-release/charts"
                             # renovate: datasource=helm depName=base registryUrl=https://blob.istio.io/istio-release/charts
-                            version = "1.30.9"
+                            version = "1.32.1"
                         }
                         namespace = "istio-system"
                     }
@@ -47,7 +47,7 @@ _items = [
                     spec.forProvider = {
                         chart.name = "istiod"
                         # renovate: datasource=helm depName=base registryUrl=https://blob.istio.io/istio-release/charts
-                        chart.version = "1.30.9"
+                        chart.version = "1.32.1"
                         namespace = "istio-system"
                         values = {
                             profile = "ambient"
@@ -62,7 +62,7 @@ _items = [
                     spec.forProvider = {
                         chart.name = "ztunnel"
                         # renovate: datasource=helm depName=base registryUrl=https://blob.istio.io/istio-release/charts
-                        chart.version = "1.30.9"
+                        chart.version = "1.32.1"
                         namespace = "istio-system"
                         values.resources.requests = {cpu = "35m", memory = "100Mi"}
                     }
