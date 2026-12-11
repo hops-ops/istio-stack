@@ -31,7 +31,7 @@ spec:
   forProvider:
     chart:
       name: cni
-      repository: https://istio-release.storage.googleapis.com/charts
+      repository: https://blob.istio.io/istio-release/charts
       version: {{ $state.chartVersion | quote }}
     namespace: {{ $state.namespace }}
     {{- if gt (len $state.cni.overrideAllValues) 0 }}

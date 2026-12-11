@@ -8,7 +8,7 @@ spec:
   labels:
     team: platform
   namespace: istio-system
-  # renovate: datasource=helm depName=base registryUrl=https://istio-release.storage.googleapis.com/charts
+  # renovate: datasource=helm depName=base registryUrl=https://blob.istio.io/istio-release/charts
   chartVersion: "1.30.9"
 
   ingressGateway:

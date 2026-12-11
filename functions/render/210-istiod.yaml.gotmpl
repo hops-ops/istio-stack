@@ -36,7 +36,7 @@ spec:
   forProvider:
     chart:
       name: istiod
-      repository: https://istio-release.storage.googleapis.com/charts
+      repository: https://blob.istio.io/istio-release/charts
       version: {{ $state.chartVersion | quote }}
     namespace: {{ $state.namespace }}
     values:
