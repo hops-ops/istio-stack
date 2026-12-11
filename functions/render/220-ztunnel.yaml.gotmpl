@@ -27,7 +27,7 @@ spec:
   forProvider:
     chart:
       name: ztunnel
-      repository: https://istio-release.storage.googleapis.com/charts
+      repository: https://blob.istio.io/istio-release/charts
       version: {{ $state.chartVersion | quote }}
     namespace: {{ $state.namespace }}
     {{- if gt (len $state.ztunnel.overrideAllValues) 0 }}

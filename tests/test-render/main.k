@@ -33,8 +33,8 @@ _items = [
                     spec.forProvider = {
                         chart = {
                             name = "base"
-                            repository = "https://istio-release.storage.googleapis.com/charts"
-                            # renovate: datasource=helm depName=base registryUrl=https://istio-release.storage.googleapis.com/charts
+                            repository = "https://blob.istio.io/istio-release/charts"
+                            # renovate: datasource=helm depName=base registryUrl=https://blob.istio.io/istio-release/charts
                             version = "1.30.9"
                         }
                         namespace = "istio-system"
@@ -46,7 +46,7 @@ _items = [
                     metadata.name = "test-istiod"
                     spec.forProvider = {
                         chart.name = "istiod"
-                        # renovate: datasource=helm depName=base registryUrl=https://istio-release.storage.googleapis.com/charts
+                        # renovate: datasource=helm depName=base registryUrl=https://blob.istio.io/istio-release/charts
                         chart.version = "1.30.9"
                         namespace = "istio-system"
                         values = {
@@ -61,7 +61,7 @@ _items = [
                     metadata.name = "test-ztunnel"
                     spec.forProvider = {
                         chart.name = "ztunnel"
-                        # renovate: datasource=helm depName=base registryUrl=https://istio-release.storage.googleapis.com/charts
+                        # renovate: datasource=helm depName=base registryUrl=https://blob.istio.io/istio-release/charts
                         chart.version = "1.30.9"
                         namespace = "istio-system"
                         values.resources.requests = {cpu = "35m", memory = "100Mi"}
