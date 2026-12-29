@@ -37,7 +37,7 @@ spec:
     chart:
       name: istiod
       repository: https://blob.istio.io/istio-release/charts
-      version: {{ $state.chartVersion | quote }}
+      version: {{ $state.istiod.chartVersion | quote }}
     namespace: {{ $state.namespace }}
     values:
       {{- toYaml $mergedValues | nindent 6 }}

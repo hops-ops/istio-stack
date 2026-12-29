@@ -63,12 +63,16 @@ spec:
                 description: Namespace for the Istio control plane (base, istiod, ztunnel). Defaults to "istio-system".
                 type: string
               chartVersion:
-                description: Helm chart version applied to base, istiod, and ztunnel. Defaults to "1.29.2".
+                description: Default Helm chart version for base, istiod, cni, and ztunnel. Individual component chartVersion fields override this value.
                 type: string
               base:
                 description: istio/base chart configuration.
                 type: object
                 properties:
+                  chartVersion:
+                    description: Optional component chart version. Defaults to spec.chartVersion for this component.
+                    type: string
+                    minLength: 1
                   values:
                     type: object
                     x-kubernetes-preserve-unknown-fields: true
@@ -79,6 +83,10 @@ spec:
                 description: istio/istiod chart configuration. The composition forces profile=ambient — overriding it via overrideAllValues is unsupported.
                 type: object
                 properties:
+                  chartVersion:
+                    description: Optional component chart version. Defaults to spec.chartVersion for this component.
+                    type: string
+                    minLength: 1
                   values:
                     type: object
                     x-kubernetes-preserve-unknown-fields: true
@@ -89,6 +97,10 @@ spec:
                 description: istio/cni chart configuration. The CNI node agent is a hard prereq for ambient mode — it configures pod network namespaces for L4/L7 interception and exposes the socket ztunnel binds to.
                 type: object
                 properties:
+                  chartVersion:
+                    description: Optional component chart version. Defaults to spec.chartVersion for this component.
+                    type: string
+                    minLength: 1
                   values:
                     type: object
                     x-kubernetes-preserve-unknown-fields: true
@@ -99,6 +111,10 @@ spec:
                 description: istio/ztunnel chart configuration. ztunnel is the per-node L4 mTLS DaemonSet that ambient mode uses instead of per-pod sidecars.
                 type: object
                 properties:
+                  chartVersion:
+                    description: Optional component chart version. Defaults to spec.chartVersion for this component.
+                    type: string
+                    minLength: 1
                   values:
                     type: object
                     x-kubernetes-preserve-unknown-fields: true

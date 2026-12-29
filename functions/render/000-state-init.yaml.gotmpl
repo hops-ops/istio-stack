@@ -130,24 +130,27 @@
   "name" $name
   "clusterName" $clusterName
   "namespace" $namespace
-  "chartVersion" $chartVersion
   "managementPolicies" $managementPolicies
   "labels" $labels
   "helmProviderConfigRef" $helmProviderConfigRef
   "kubernetesProviderConfigRef" $kubernetesProviderConfigRef
   "base" (dict
+    "chartVersion" ($base.chartVersion | default $chartVersion)
     "values" ($base.values | default dict)
     "overrideAllValues" ($base.overrideAllValues | default dict)
   )
   "istiod" (dict
+    "chartVersion" ($istiod.chartVersion | default $chartVersion)
     "values" ($istiod.values | default dict)
     "overrideAllValues" ($istiod.overrideAllValues | default dict)
   )
   "cni" (dict
+    "chartVersion" ($cni.chartVersion | default $chartVersion)
     "values" ($cni.values | default dict)
     "overrideAllValues" ($cni.overrideAllValues | default dict)
   )
   "ztunnel" (dict
+    "chartVersion" ($ztunnel.chartVersion | default $chartVersion)
     "values" ($ztunnel.values | default dict)
     "overrideAllValues" ($ztunnel.overrideAllValues | default dict)
   )
