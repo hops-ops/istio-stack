@@ -28,7 +28,7 @@ spec:
     chart:
       name: ztunnel
       repository: https://blob.istio.io/istio-release/charts
-      version: {{ $state.chartVersion | quote }}
+      version: {{ $state.ztunnel.chartVersion | quote }}
     namespace: {{ $state.namespace }}
     {{- if gt (len $state.ztunnel.overrideAllValues) 0 }}
     values:

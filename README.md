@@ -98,6 +98,54 @@ spec:
     - "api.github.com"
 ```
 
+## Staged ambient upgrades
+
+`spec.chartVersion` is the common version of the four Helm releases. Set an
+optional `chartVersion` under `base`, `istiod`, `cni` or `ztunnel` to advance or
+hold that release independently while the others continue to use the common
+version. Component-level version fields are separate from Helm `values` and
+`overrideAllValues`.
+
+For example, after advancing the base chart, the control plane can move to the
+next minor while CNI and ztunnel remain on the previous minor:
+
+```yaml
+spec:
+  clusterName: example-cluster
+  chartVersion: "1.30.10"
+  base:
+    chartVersion: "1.31.6"
+  istiod:
+    chartVersion: "1.31.6"
+```
+
+Before updating the IstioStack Configuration or render function package,
+inventory the actual deployed chart version of each Helm release. If all four
+are running a common version, explicitly pin `spec.chartVersion` to that
+running version while the existing package is still installed. Verify the
+four releases remain deployed at that version, then update the package.
+This avoids an implicit package-default version advance across all four
+releases. If their actual versions differ, stop and reconcile the upgrade
+plan before changing the package or common pin.
+
+For each single-minor upgrade, change the base version first, wait for the
+Helm release and CRDs, then change istiod and verify its readiness and the
+existing gateways. Advance CNI and verify the DaemonSet before advancing
+ztunnel, then verify the data plane and application traffic. At every step
+confirm the target chart version is actually deployed in Helm (e.g. `helm
+list`/`helm status`), the managed Release's reconciliation is current, and
+the corresponding CRDs or deployment/DaemonSet have completed their rollout
+with the expected version. A previous release can still report Ready while
+reconciliation is pending. The CNI and ztunnel must stay within the supported
+control-plane version skew. Each of these is a separately reconciled desired
+state; the composition renders the versions requested and the operator
+controls the order and readiness gates. After all four releases reach the
+target, set the common version to that value and remove the identical
+component overrides in one change.
+
+Before each step follow the upstream [ambient Helm upgrade guide](https://istio.io/latest/docs/ambient/upgrade/helm/),
+including Kubernetes and Gateway API compatibility and the Istio precheck.
+
 ## Spec Reference
 
 | Field | Type | Default | Description |
@@ -107,6 +155,11 @@ spec:
 | `namespace` | string | `istio-system` | Namespace for all Helm releases |
 | `providerConfigRef.name` | string | `<clusterName>` | Helm ProviderConfig name |
 | `providerConfigRef.kind` | string | `ProviderConfig` | ProviderConfig or ClusterProviderConfig |
+| `chartVersion` | string | package default | Common Helm chart version for base, istiod, CNI and ztunnel |
+| `base.chartVersion` | string | `chartVersion` | Override the base Helm chart version |
+| `istiod.chartVersion` | string | `chartVersion` | Override the control plane Helm chart version |
+| `cni.chartVersion` | string | `chartVersion` | Override the CNI Helm chart version |
+| `ztunnel.chartVersion` | string | `chartVersion` | Override the ztunnel Helm chart version |
 | `base.values` | object | `{}` | Helm values merged with istio-base defaults |
 | `base.overrideAllValues` | object | | Replaces all istio-base defaults |
 | `istiod.values` | object | `{}` | Helm values merged with istiod defaults |

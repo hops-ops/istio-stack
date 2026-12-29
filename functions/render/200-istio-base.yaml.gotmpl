@@ -21,7 +21,7 @@ spec:
     chart:
       name: base
       repository: https://blob.istio.io/istio-release/charts
-      version: {{ $state.chartVersion | quote }}
+      version: {{ $state.base.chartVersion | quote }}
     namespace: {{ $state.namespace }}
     {{- if gt (len $state.base.overrideAllValues) 0 }}
     values:

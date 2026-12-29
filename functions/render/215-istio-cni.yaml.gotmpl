@@ -32,7 +32,7 @@ spec:
     chart:
       name: cni
       repository: https://blob.istio.io/istio-release/charts
-      version: {{ $state.chartVersion | quote }}
+      version: {{ $state.cni.chartVersion | quote }}
     namespace: {{ $state.namespace }}
     {{- if gt (len $state.cni.overrideAllValues) 0 }}
     values:

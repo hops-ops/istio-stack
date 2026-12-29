@@ -11,8 +11,8 @@ import models.io.upbound.dev.meta.v1alpha1 as metav1alpha1
 
 _items = [
     # ==========================================================================
-    # Test 1: minimal claim renders the three core Helm releases (base, istiod,
-    # ztunnel) in ambient profile, plus the platform Gateway by default.
+    # Test 1: minimal claim renders the four core Helm releases (base, istiod,
+    # cni, ztunnel) in ambient profile, plus the platform Gateway by default.
     # ==========================================================================
     metav1alpha1.CompositionTest {
         metadata.name = "minimal-renders-ambient-control-plane"
@@ -58,6 +58,13 @@ _items = [
                 {
                     apiVersion = "helm.m.crossplane.io/v1beta1"
                     kind = "Release"
+                    metadata.name = "test-cni"
+                    # renovate: datasource=helm depName=base registryUrl=https://blob.istio.io/istio-release/charts
+                    spec.forProvider.chart.version = "1.32.2"
+                }
+                {
+                    apiVersion = "helm.m.crossplane.io/v1beta1"
+                    kind = "Release"
                     metadata.name = "test-ztunnel"
                     spec.forProvider = {
                         chart.name = "ztunnel"
@@ -72,10 +79,10 @@ _items = [
     }
 
     # ==========================================================================
-    # Test 2: chartVersion override applies to base, istiod, AND ztunnel.
+    # Test 2: chartVersion override applies to all four releases.
     # ==========================================================================
     metav1alpha1.CompositionTest {
-        metadata.name = "chart-version-applies-to-all-three-releases"
+        metadata.name = "chart-version-applies-to-all-four-releases"
         spec = {
             compositionPath = "apis/istiostacks/composition.yaml"
             xrdPath = "apis/istiostacks/definition.yaml"
@@ -104,8 +111,152 @@ _items = [
                 {
                     apiVersion = "helm.m.crossplane.io/v1beta1"
                     kind = "Release"
+                    metadata.name = "test-cni"
+                    spec.forProvider.chart.version = "1.30.0"
+                }
+                {
+                    apiVersion = "helm.m.crossplane.io/v1beta1"
+                    kind = "Release"
                     metadata.name = "test-ztunnel"
                     spec.forProvider.chart.version = "1.30.0"
+                }
+            ]
+        }
+    }
+
+    # The base CRD stage must leave all other releases at the common version.
+    metav1alpha1.CompositionTest {
+        metadata.name = "base-only-chart-version"
+        spec = {
+            compositionPath = "apis/istiostacks/composition.yaml"
+            xrdPath = "apis/istiostacks/definition.yaml"
+            timeoutSeconds = 60
+            validate = False
+            xr = stacksv1alpha1.IstioStack {
+                metadata.name = "test"
+                spec = {
+                    clusterName = "my-cluster"
+                    chartVersion = "1.30.10"
+                    base.chartVersion = "1.31.6"
+                }
+            }
+            assertResources = [
+                {
+                    apiVersion = "helm.m.crossplane.io/v1beta1"
+                    kind = "Release"
+                    metadata.name = "test-base"
+                    spec.forProvider.chart.version = "1.31.6"
+                }
+                {
+                    apiVersion = "helm.m.crossplane.io/v1beta1"
+                    kind = "Release"
+                    metadata.name = "test-istiod"
+                    spec.forProvider.chart.version = "1.30.10"
+                }
+                {
+                    apiVersion = "helm.m.crossplane.io/v1beta1"
+                    kind = "Release"
+                    metadata.name = "test-cni"
+                    spec.forProvider.chart.version = "1.30.10"
+                }
+                {
+                    apiVersion = "helm.m.crossplane.io/v1beta1"
+                    kind = "Release"
+                    metadata.name = "test-ztunnel"
+                    spec.forProvider.chart.version = "1.30.10"
+                }
+            ]
+        }
+    }
+
+    # A control-plane rollout can leave the ambient data plane on the old minor.
+    metav1alpha1.CompositionTest {
+        metadata.name = "staged-control-plane-chart-versions"
+        spec = {
+            compositionPath = "apis/istiostacks/composition.yaml"
+            xrdPath = "apis/istiostacks/definition.yaml"
+            timeoutSeconds = 60
+            validate = False
+            xr = stacksv1alpha1.IstioStack {
+                metadata.name = "test"
+                spec = {
+                    clusterName = "my-cluster"
+                    chartVersion = "1.30.10"
+                    base.chartVersion = "1.31.6"
+                    istiod.chartVersion = "1.31.6"
+                }
+            }
+            assertResources = [
+                {
+                    apiVersion = "helm.m.crossplane.io/v1beta1"
+                    kind = "Release"
+                    metadata.name = "test-base"
+                    spec.forProvider.chart.version = "1.31.6"
+                }
+                {
+                    apiVersion = "helm.m.crossplane.io/v1beta1"
+                    kind = "Release"
+                    metadata.name = "test-istiod"
+                    spec.forProvider.chart.version = "1.31.6"
+                }
+                {
+                    apiVersion = "helm.m.crossplane.io/v1beta1"
+                    kind = "Release"
+                    metadata.name = "test-cni"
+                    spec.forProvider.chart.version = "1.30.10"
+                }
+                {
+                    apiVersion = "helm.m.crossplane.io/v1beta1"
+                    kind = "Release"
+                    metadata.name = "test-ztunnel"
+                    spec.forProvider.chart.version = "1.30.10"
+                }
+            ]
+        }
+    }
+
+    # A newer control plane can hold each data-plane release at its old version
+    # independently rather than moving both simultaneously.
+    metav1alpha1.CompositionTest {
+        metadata.name = "independent-data-plane-chart-versions"
+        spec = {
+            compositionPath = "apis/istiostacks/composition.yaml"
+            xrdPath = "apis/istiostacks/definition.yaml"
+            timeoutSeconds = 60
+            validate = False
+            xr = stacksv1alpha1.IstioStack {
+                metadata.name = "test"
+                spec = {
+                    clusterName = "my-cluster"
+                    chartVersion = "1.31.6"
+                    cni.chartVersion = "1.30.10"
+                    ztunnel.chartVersion = "1.30.9"
+                }
+            }
+            assertResources = [
+                {
+                    apiVersion = "helm.m.crossplane.io/v1beta1"
+                    kind = "Release"
+                    metadata.name = "test-base"
+                    spec.forProvider.chart.version = "1.31.6"
+                }
+                {
+                    apiVersion = "helm.m.crossplane.io/v1beta1"
+                    kind = "Release"
+                    metadata.name = "test-istiod"
+                    spec.forProvider.chart.version = "1.31.6"
+                }
+                {
+                    apiVersion = "helm.m.crossplane.io/v1beta1"
+                    kind = "Release"
+                    metadata.name = "test-cni"
+                    spec.forProvider.chart.version = "1.30.10"
+                }
+                {
+                    apiVersion = "helm.m.crossplane.io/v1beta1"
+                    kind = "Release"
+                    metadata.name = "test-ztunnel"
+                    spec.forProvider.chart.version = "1.30.9"
                 }
             ]
         }
